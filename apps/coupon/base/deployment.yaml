@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coupon
+spec:
+  # replicas는 적지 않음 (HPA·복구 엔진이 조정해도 Argo CD가 되돌리지 않게 함)
+  selector:
+    matchLabels:
+      app: coupon
+  template:
+    metadata:
+      labels:
+        app: coupon
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull  # GHCR 비공개 이미지 인증 (클러스터에 직접 생성)
+      containers:
+        - name: coupon
+          image: ghcr.io/ktcloudelderberry/coupon-app  # 태그는 kustomization.yaml에서 지정
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: coupon-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: coupon-db-app  # DB에 만드는 Secret 이름 규칙(<클러스터>-app)
+                  key: uri
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
