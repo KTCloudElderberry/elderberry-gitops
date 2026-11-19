@@ -1,0 +1,19 @@
+# 클라우드 통합 때 적용할 것 (Argo CD에 'onprem' 이름으로 클러스터를 등록한 뒤)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coupon-onprem
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:KTCloudElderberry/elderberry-gitops.git
+    targetRevision: main
+    path: apps/coupon/overlays/onprem
+  destination:
+    name: onprem  # Argo CD에 등록한 클러스터 이름
+    namespace: coupon
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
