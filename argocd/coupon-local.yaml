@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coupon-local
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:KTCloudElderberry/elderberry-gitops.git
+    targetRevision: main
+    path: apps/coupon/overlays/local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: coupon
+  syncPolicy:
+    automated:
+      prune: true     # Git에서 지운 리소스는 클러스터에서도 삭제
+      selfHeal: true  # 클러스터를 직접 고치면 Git 상태로 되돌림
