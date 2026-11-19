@@ -1,0 +1,22 @@
+# AWS Load Balancer Controller가 이 설정으로 ALB를 만듦
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: coupon
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    # DB를 보지 않는 /healthz 사용 (DB가 느려져도 ALB가 대상을 빼지 않게)
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: coupon
+                port:
+                  number: 8000
