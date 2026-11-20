@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: coupon
+
+# Ingress X, cloudflared가 Service로 직접 연결
+resources:
+  - ../../base
+
+configMapGenerator:
+  - name: coupon-config
+    behavior: merge
+    literals:
+      - SITE_NAME=onprem
+      - COOKIE_SECURE=true  # Cloudflare(HTTPS) 뒤에서 동작

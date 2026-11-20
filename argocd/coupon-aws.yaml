@@ -1,0 +1,19 @@
+# 클라우드 통합 때 적용ㅎ할 것 (Argo CD에 'aws' 이름으로 클러스터를 등록한 뒤)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coupon-aws
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:KTCloudElderberry/elderberry-gitops.git
+    targetRevision: main
+    path: apps/coupon/overlays/aws
+  destination:
+    name: aws  # Argo CD에 등록한 클러스터 이름
+    namespace: coupon
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
