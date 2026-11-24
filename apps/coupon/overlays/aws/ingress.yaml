@@ -28,3 +28,14 @@ spec:
                 name: coupon
                 port:
                   number: 8000
+    # 메인 주소: 평소엔 AWS로 옴 (장애 시 복구 엔진이 DNS를 onprem.으로 전환)
+    - host: elderberry-coupon.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: coupon
+                port:
+                  number: 8000
