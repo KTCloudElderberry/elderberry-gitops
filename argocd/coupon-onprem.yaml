@@ -13,16 +13,7 @@ spec:
   destination:
     name: onprem  # Argo CD에 등록한 클러스터 이름
     namespace: coupon
-  # replicas는 overlay의 최초 값(2)만 쓰고, 이후 복구 엔진·HPA가 바꾼 값은 되돌리지 않음
-  ignoreDifferences:
-    - group: apps
-      kind: Deployment
-      name: coupon
-      jsonPointers:
-        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      - RespectIgnoreDifferences=true
