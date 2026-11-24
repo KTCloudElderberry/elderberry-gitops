@@ -7,6 +7,25 @@ namespace: coupon
 resources:
   - ../../base
 
+# 온프렘은 노드 2개에 1개씩 (최초 생성 값. 이후 조정은 HPA·복구 엔진 → argocd/coupon-onprem.yaml의 ignoreDifferences)
+replicas:
+  - name: coupon
+    count: 2
+
+patches:
+  - path: deployment-onprem.yaml
+  - path: service-onprem.yaml
+  # coupon namespace에는 Argo CD가 관리하지 않는 cloudflared(터널)와 Secret이 있음
+  # → Application을 지우거나 매니페스트에서 빠져도 namespace는 삭제하지 않음
+  - target:
+      kind: Namespace
+      name: coupon
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-options: Prune=false,Delete=false
+
 configMapGenerator:
   - name: coupon-config
     behavior: merge
