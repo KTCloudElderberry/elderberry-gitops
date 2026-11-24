@@ -19,4 +19,4 @@ configMapGenerator:
 # 배포할 이미지 버전 (CI가 이 태그를 바꿔 커밋하)
 images:
   - name: ghcr.io/ktcloudelderberry/coupon-app
-    newTag: 00b5401
+    newTag: 8efc7e0
