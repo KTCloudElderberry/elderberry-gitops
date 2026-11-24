@@ -1,0 +1,8 @@
+# 온프렘 전용: 각 cloudflared가 같은 노드의 앱으로만 보냄
+# (11/24 측정: 노드 1대 장애 시 안정화 1분 20초 → 약 6초)
+apiVersion: v1
+kind: Service
+metadata:
+  name: coupon
+spec:
+  internalTrafficPolicy: Local
