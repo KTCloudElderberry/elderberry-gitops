@@ -1,0 +1,79 @@
+# 배포 직후 스모크 테스트
+# Argo CD가 sync를 마치고 리소스가 Healthy가 되면(PostSync) 한 번 실행한다.
+# 읽기 요청만 보낸다. 발급 API는 호출하지 않는다(운영 쿠폰이 줄어듦).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: coupon-smoke-test
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation  # 다음 배포 때 이전 Job을 지우고 새로 만듦
+spec:
+  backoffLimit: 0              # 실패하면 재시도하지 않고 바로 실패로 기록
+  activeDeadlineSeconds: 120   # 2분 안에 끝나지 않으면 실패
+  template:
+    metadata:
+      labels:
+        app: coupon-smoke-test  # Service selector(app: coupon)와 다르게 → 사용자 트래픽이 이 Pod로 가지 않음
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr-pull
+      # 쿠폰 Pod가 있는 노드에서 실행 (온프렘 Service는 internalTrafficPolicy: Local이라 같은 노드의 Pod로만 전달)
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: coupon
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: smoke
+          image: ghcr.io/ktcloudelderberry/coupon-app  # 태그는 kustomization.yaml의 newTag로 배포 버전과 같게 맞춰짐
+          command: ["python", "-c"]
+          args:
+            - |
+              import json, sys, time, urllib.request
+
+              BASE = "http://coupon:8000"
+              CHECKS = [
+                  ("/readyz", "DB 연결"),
+                  ("/api/coupons/status", "상태 API"),
+                  ("/", "발급 화면"),
+              ]
+
+              def get(path):
+                  # 방금 준비된 Pod라 첫 요청이 늦을 수 있어 3번까지 재시도
+                  last = None
+                  for _ in range(3):
+                      try:
+                          with urllib.request.urlopen(BASE + path, timeout=5) as r:
+                              return r.status, r.read()
+                      except Exception as e:
+                          last = e
+                          time.sleep(2)
+                  raise last
+
+              failed = False
+              for path, name in CHECKS:
+                  try:
+                      status, body = get(path)
+                      ok = status == 200
+                      if ok and path == "/api/coupons/status":
+                          json.loads(body)  # JSON 응답인지 확인
+                      print(f"[{'OK' if ok else 'FAIL'}] {name} {path} -> {status}")
+                      failed |= not ok
+                  except Exception as e:
+                      print(f"[FAIL] {name} {path} -> {e}")
+                      failed = True
+
+              sys.exit(1 if failed else 0)
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
