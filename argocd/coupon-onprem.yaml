@@ -11,7 +11,7 @@ spec:
     targetRevision: main
     path: apps/coupon/overlays/onprem
   destination:
-    name: onprem  # Argo CD에 등록한 클러스터 이름
+    name: onprem  # Argo CD에 등록한 클러스터 이름 (Tailscale 경유)
     namespace: coupon
   syncPolicy:
     automated:
