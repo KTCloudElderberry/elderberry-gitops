@@ -7,6 +7,7 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - service.yaml
+  - smoke-test.yaml
 
 # 사이트마다 다른 값은 overlays에서 덮어씀
 configMapGenerator:
@@ -20,3 +21,5 @@ configMapGenerator:
 images:
   - name: ghcr.io/ktcloudelderberry/coupon-app
     newTag: 1e2738d
+
+
