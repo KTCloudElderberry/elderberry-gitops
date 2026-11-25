@@ -17,3 +17,7 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    retry:
+      limit: 1  # 실패 시 1번만 재시도 후 실패 처리 (알림·롤백이 바로 동작하도록)
+      backoff:
+        duration: 10s
