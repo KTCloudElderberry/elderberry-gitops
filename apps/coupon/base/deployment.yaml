@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: coupon
 spec:
+  progressDeadlineSeconds: 120  # 새 버전이 2분 안에 준비되지 않으면 실패로 판정 (기본 10분)
   # replicas는 적지 않음 (HPA·복구 엔진이 조정해도 Argo CD가 되돌리지 않게 함)
   selector:
     matchLabels:
