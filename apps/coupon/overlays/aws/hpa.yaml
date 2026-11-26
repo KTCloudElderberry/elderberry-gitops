@@ -1,0 +1,20 @@
+# 쿠폰 앱 Pod 수 자동 조절 (AWS만)
+# 최소 2 = AZ a·c에 하나씩, 최대 4 = 넘치면 Karpenter가 노드를 추가
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: coupon
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: coupon
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # Pod들의 평균 CPU가 요청값(100m)의 70%를 넘으면 늘림
