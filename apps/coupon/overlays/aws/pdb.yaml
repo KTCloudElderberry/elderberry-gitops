@@ -1,0 +1,10 @@
+# 노드 정리·교체(Karpenter, 노드 그룹 업데이트) 중에도 쿠폰 Pod 1개는 항상 유지
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: coupon
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: coupon

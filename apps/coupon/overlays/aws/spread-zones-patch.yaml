@@ -1,0 +1,15 @@
+# base Deployment에 AZ 분산 규칙만 덧붙임 (온프렘에는 AZ 라벨이 없어서 AWS에만 적용)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coupon
+spec:
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: coupon

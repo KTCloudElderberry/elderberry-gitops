@@ -6,6 +6,12 @@ namespace: coupon
 resources:
   - ../../base
   - ingress.yaml
+  - hpa.yaml   # Pod 2~4개 자동 조절
+  - pdb.yaml   # 노드 정리 중에도 1개는 유지
+
+# base Deployment에 AZ 분산 규칙만 덧붙임
+patches:
+  - path: spread-zones-patch.yaml
 
 configMapGenerator:
   - name: coupon-config
